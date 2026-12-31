@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="hu" translate="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jó szelet, Kapitány! ⛵</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(180deg, #061826 0%, #0b3954 60%, #087e8b 100%);
+      color: #ffffff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      text-align: center;
+      overflow-x: hidden;
+      position: relative;
+    }
+    .container {
+      position: relative;
+      z-index: 10;
+      padding: 50px 20px 140px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 2.1rem;
+      color: #ffd166;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.5);
+      margin-bottom: 18px;
+    }
+    .greeting {
+      font-size: 1.15rem;
+      line-height: 1.7;
+      color: #e0fbfc;
+      margin-bottom: 30px;
+    }
+    .boat-stage {
+      font-size: 4.5rem;
+      display: inline-block;
+      animation: rock 3s ease-in-out infinite;
+      margin: 10px 0 25px;
+      filter: drop-shadow(0 8px 12px rgba(0,0,0,0.4));
+    }
+    @keyframes rock {
+      0%, 100% { transform: rotate(-6deg) translateY(0px); }
+      50% { transform: rotate(6deg) translateY(-8px); }
+    }
+    #AdriaOra {
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: #ffd166;
+      background: rgba(0, 0, 0, 0.25);
+      display: inline-block;
+      padding: 10px 22px;
+      border-radius: 30px;
+      border: 1px solid rgba(255, 209, 102, 0.3);
+      letter-spacing: 1px;
+    }
+    /* Hullámzó tenger alul */
+    .ocean {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 200%;
+      height: 75px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 45% 45% 0 0;
+      animation: wave 6s linear infinite;
+      z-index: 5;
+      pointer-events: none;
+    }
+    @keyframes wave {
+      0% { transform: translateX(0); }
+      50% { transform: translateX(-25%); }
+      100% { transform: translateX(0); }
+    }
+    /* Hulló elemek */
+    .falling-item {
+      position: fixed;
+      top: -40px;
+      pointer-events: none;
+      user-select: none;
+      z-index: 3;
+    }
+    /* Hajóharang gomb */
+    #bellBtn {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 100;
+      background: linear-gradient(45deg, #ffd166, #f4a261);
+      color: #061826;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 25px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+    }
+    #bellBtn:active { transform: scale(0.95); }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>⚓ Boldog Új Évet, Kapitány! 🥂</h1>
+    <p class="greeting">
+      Szélcsend helyett kedvező szelet, viharok helyett nyugodt tengert, 
+      és sok szép adriai mérföldet kívánok az új esztendőben!
+    </p>
+
+    <div class="boat-stage">⛵</div>
+    <br>
+    <div id="AdriaOra">Adria (Split) --:--:--</div>
+  </div>
+
+  <div class="ocean"></div>
+  <button id="bellBtn">Hajóharang megkongatása 🔔</button>
+
+  <script>
+    // 1. Adriai (Split) pontos idő
+    function updateAdriaClock() {
+      const now = new Date();
+      const adria = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Zagreb" }));
+      const h = String(adria.getHours()).padStart(2, "0");
+      const m = String(adria.getMinutes()).padStart(2, "0");
+      const s = String(adria.getSeconds()).padStart(2, "0");
+      document.getElementById("AdriaOra").textContent = `Adria (Split) ${h}:${m}:${s}`;
+    }
+    setInterval(updateAdriaClock, 1000);
+    updateAdriaClock();
+
+    // 2. Hulló tengerész és szilveszteri ikonok
+    const icons = ["⛵", "⚓", "🧭", "✨", "🌊", "🥂"];
+    function spawnIcon() {
+      const el = document.createElement("div");
+      el.className = "falling-item";
+      el.textContent = icons[Math.floor(Math.random() * icons.length)];
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.fontSize = (16 + Math.random() * 18) + "px";
+      document.body.appendChild(el);
+
+      const duration = 5000 + Math.random() * 4000;
+      const start = Date.now();
+      function animate() {
+        const p = (Date.now() - start) / duration;
+        el.style.top = (-40 + p * (window.innerHeight + 80)) + "px";
+        el.style.transform = `translateX(${Math.sin(p * 4) * 20}px)`;
+        if (p < 1) requestAnimationFrame(animate);
+        else el.remove();
+      }
+      animate();
+    }
+    setInterval(spawnIcon, 380);
+
+    // 3. Hajóharang hang (két gyors kongatás)
+    function ringShipBell() {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.35].forEach(delay => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(880, ctx.currentTime + delay);
+        osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + delay + 1.2);
+        gain.gain.setValueAtTime(0.4, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 1.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + 1.2);
+      });
+    }
+    document.getElementById("bellBtn").addEventListener("click", ringShipBell);
+  </script>
+</body>
+</html>
